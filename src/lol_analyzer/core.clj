@@ -13,7 +13,7 @@
              (analysis/calculate-champion-win-rate player-stats config/azir-id))))
 
 (defn matchup-analysis []
-  (analysis/analyze-matchups
-    (riot-api/get-matches config/puuid)
-    config/puuid
-    config/azir-id))
+  (analysis/get-all-matchup-stats (riot-api/get-matches config/puuid) config/puuid config/azir-id))
+
+(defn matchup [puuid champion opponent-champion]
+  (analysis/get-matchup (riot-api/get-matches puuid) puuid champion opponent-champion))

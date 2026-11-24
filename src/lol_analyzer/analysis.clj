@@ -24,12 +24,14 @@
 (defn calculate-matchup-stats [matches]
   (let [games (count matches)
         wins (count (filter :win matches))
+        losses (count (remove :win matches))
         win-rate (* (/ wins games) 100.0)]
     {:games games
      :wins wins
+     :losses losses
      :win-rate win-rate}))
 
-(defn calculate-all-matchups-stats [grouped-matches]
+(defn calculate-all-matchup-stats [grouped-matches]
   (into {}
         (map (fn [[position matchups]]
                [position
@@ -39,7 +41,19 @@
                       matchups)]))
         grouped-matches))
 
-(defn analyze-matchups [matches puuid champion-id]
+(defn get-all-matchup-stats [matches puuid champion-id]
   (-> matches
       (group-matchups puuid champion-id)
-      calculate-all-matchups-stats))
+      calculate-all-matchup-stats))
+
+
+(defn get-matchup [matches puuid champion opponent-champion]
+  (filter
+    (fn [match-data]
+      (let [player (match/extract-player-stats match-data puuid)
+            opponent (match/extract-lane-opponent match-data puuid)]
+        (and player
+             opponent
+             (= (:championName player) champion)
+             (= (:championName opponent) opponent-champion))))
+    matches))
