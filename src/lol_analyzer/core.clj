@@ -16,4 +16,10 @@
   (analysis/get-all-matchup-stats (riot-api/get-matches config/puuid) config/puuid config/azir-id))
 
 (defn matchup [puuid champion opponent-champion]
-  (analysis/get-matchup (riot-api/get-matches puuid) puuid champion opponent-champion))
+  (let [matches (analysis/get-matchup
+                  (riot-api/get-matches puuid)
+                  puuid
+                  champion
+                  opponent-champion)]
+    {:stats (analysis/calculate-matchup-stats matches puuid)
+     :matches matches}))

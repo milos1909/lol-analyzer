@@ -14,37 +14,44 @@
                            (when (= (:championId player) champion-id)
                              {:position (:teamPosition player)
                               :opponent (:championName opponent)
-                              :win (:win player)})))
+                              :match match})))
                        matches)]
     (into {}
           (map (fn [[position matches]]
-                 [position (group-by :opponent matches)]))
+                 [position
+                  (into {}
+                        (map (fn [[opponent matchups]]
+                               [opponent (mapv :match matchups)]))
+                        (group-by :opponent matches))]))
           (group-by :position matchups))))
 
-(defn calculate-matchup-stats [matches]
-  (let [games (count matches)
-        wins (count (filter :win matches))
-        losses (count (remove :win matches))
-        win-rate (* (/ wins games) 100.0)]
+(defn calculate-matchup-stats [matches puuid]
+  (let [player-stats (map #(match/extract-player-stats % puuid) matches)
+        games (count matches)
+        wins (count (filter :win player-stats))
+        losses (count (remove :win player-stats))
+        win-rate (if (pos? games)
+                   (* (/ wins games) 100.0)
+                   0.0)]
     {:games games
      :wins wins
      :losses losses
      :win-rate win-rate}))
 
-(defn calculate-all-matchup-stats [grouped-matches]
+(defn calculate-all-matchup-stats [grouped-matches puuid]
   (into {}
         (map (fn [[position matchups]]
                [position
                 (into {}
                       (map (fn [[opponent matches]]
-                             [opponent (calculate-matchup-stats matches)]))
+                             [opponent (calculate-matchup-stats matches puuid)]))
                       matchups)]))
         grouped-matches))
 
 (defn get-all-matchup-stats [matches puuid champion-id]
   (-> matches
       (group-matchups puuid champion-id)
-      calculate-all-matchup-stats))
+      (calculate-all-matchup-stats puuid)))
 
 
 (defn get-matchup [matches puuid champion opponent-champion]
