@@ -11,3 +11,12 @@
                       (not= (:teamId %) (:teamId player)))
              %)
           participants)))
+
+(defn extract-player-runes [match puuid]
+  (let [perks (:perks (extract-player-stats match puuid))
+        [primary secondary] (:styles perks)]
+    {:primary-tree (:style primary)
+     :secondary-tree (:style secondary)
+     :primary-runes (:selections primary)
+     :secondary-runes (:selections secondary)
+     :stat-perks (:statPerks perks)}))
